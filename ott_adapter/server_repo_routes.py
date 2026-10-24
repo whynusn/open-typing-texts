@@ -4,7 +4,7 @@ Serves a self-describing ``/ott-repo.json`` manifest pointing at this
 adapter's own data plane (OTT Core v1 Service/Static Profile), so clients
 can subscribe to a local adapter as a source repository.
 
-Spec: docs/repo-manifest-spec.md — a Repository distributes pointers to
+Spec: spec/repo-manifest-spec.md — a Repository distributes pointers to
 sources, never text content itself.
 """
 

@@ -2,7 +2,7 @@
 
 > Status: stable | Scope: decentralized source distribution control plane
 > Companion: `OTT_SPEC.md` (OTT Core v1, stable) — this document changes nothing in Core v1.
-> JSON Schema: [`schemas/ott-repo.schema.json`](../schemas/ott-repo.schema.json) (normative).
+> JSON Schema: [`schemas/ott-repo.schema.json`](schemas/ott-repo.schema.json) (normative).
 
 OTT Repo v1 defines the **control plane** of the open typing texts ecosystem:
 how clients discover, subscribe to, trust, and refresh collections of text
@@ -163,7 +163,7 @@ Interpreter constraints (MUST):
 
 Rules MAY add the L1.5 DSL pipeline (`steps`) for flows a fixed L1 rule
 cannot express (encryption, encoding, dynamic request bodies). The full
-definition lives in [`schemas/ott-rule-v2.schema.json`](../schemas/ott-rule-v2.schema.json).
+definition lives in [`schemas/ott-rule-v2.schema.json`](schemas/ott-rule-v2.schema.json).
 
 - `steps` (max 8): sequential `{fn, args}` pipeline executed by the client's
   whitelist evaluator; `args` may contain `{"ref": "body"}` to reference
@@ -336,20 +336,20 @@ outside a signature-gated, restricted sandbox.
 
 ## JSON Schema
 
-The normative schema lives in [`schemas/ott-repo.schema.json`](../schemas/ott-repo.schema.json)
+The normative schema lives in [`schemas/ott-repo.schema.json`](schemas/ott-repo.schema.json)
 (draft 2020-12). It includes per-source-type `allOf` / `if-then` refinements that
 this prose summary does not repeat. Clients SHOULD validate manifests against
 this schema before caching. Canonical fixtures live in
-[`tests/fixtures/ott/repo-manifests/`](../../tests/fixtures/ott/repo-manifests/).
+[`tests/fixtures/ott/repo-manifests/`](../tests/fixtures/ott/repo-manifests/).
 
 Supporting schemas (same draft, each validated by its own fixture pack):
 
 | Schema | Scope |
 |:---|:---|
-| [`schemas/ott-repo.schema.json`](../schemas/ott-repo.schema.json) | Manifest contract; `ott-rule` sources fold in the L1.5 DSL fields (`steps`/`permissions`/`rights`/`request.body`) |
-| [`schemas/ott-rule-v2.schema.json`](../schemas/ott-rule-v2.schema.json) | L1.5 DSL rule field validation (45-primitive whitelist, step limits, transform/steps mutual exclusion) |
-| [`schemas/ott-bridge-response.schema.json`](../schemas/ott-bridge-response.schema.json) | `ott-bridge` `generic-http` response body (single entry or `entries` list) |
-| [`schemas/ott-adapter-v1.schema.json`](../schemas/ott-adapter-v1.schema.json) | Adapter package format (see `docs/adapter-package.md`) |
+| [`schemas/ott-repo.schema.json`](schemas/ott-repo.schema.json) | Manifest contract; `ott-rule` sources fold in the L1.5 DSL fields (`steps`/`permissions`/`rights`/`request.body`) |
+| [`schemas/ott-rule-v2.schema.json`](schemas/ott-rule-v2.schema.json) | L1.5 DSL rule field validation (45-primitive whitelist, step limits, transform/steps mutual exclusion) |
+| [`schemas/ott-bridge-response.schema.json`](schemas/ott-bridge-response.schema.json) | `ott-bridge` `generic-http` response body (single entry or `entries` list) |
+| [`schemas/ott-adapter-v1.schema.json`](schemas/ott-adapter-v1.schema.json) | Adapter package format (see `adapter-package.md`) |
 
 ## Security Considerations
 
