@@ -3,7 +3,6 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-import shutil
 import time
 from pathlib import Path
 
@@ -195,13 +194,22 @@ def build_static_profile(
 
     entries_dir = data_dir / "entries"
     segments_dir = data_dir / "segments"
-    _replace_generated_dir(entries_dir)
-    _replace_generated_dir(segments_dir)
 
+    # 增量同步：只写变化的文件、只删消失的文件，未变文件保持原样
+    # （保留 mtime，下游静态托管/CDN 可按时间戳缓存，本地重建也更快）。
+    desired_entries: dict[str, bytes] = {}
     for entry in all_entries:
-        _write_json(entries_dir / f"{entry['entry_id']}.json", entry_detail(entry))
+        desired_entries[f"{entry['entry_id']}.json"] = json.dumps(
+            entry_detail(entry), ensure_ascii=False, separators=(",", ":")
+        ).encode("utf-8")
+    _sync_generated_dir(entries_dir, desired_entries)
+
+    desired_segments: dict[str, bytes] = {}
+    for entry in all_entries:
         if entry.get("content_mode") == "segmented":
-            _write_segments(segments_dir, entry)
+            for rel, text in _segment_payloads(entry).items():
+                desired_segments[rel] = text.encode("utf-8")
+    _sync_generated_dir(segments_dir, desired_segments)
 
 
 def _raw_entries(data: dict, top_meta: dict, path: Path) -> list[dict]:
@@ -245,32 +253,64 @@ def _entries_from_content_dir(data_dir: Path) -> list[dict]:
     return entries
 
 
-def _replace_generated_dir(path: Path) -> None:
-    if path.exists():
-        shutil.rmtree(path)
-    path.mkdir(parents=True, exist_ok=True)
+def _sync_generated_dir(dir_path: Path, desired: dict[str, bytes]) -> None:
+    """把生成目录增量同步到 desired 状态（键为相对路径，值为文件字节）。
+
+    内容未变的文件不重写（保留 mtime）；多余文件删除；空子目录清理。
+    写入走临时文件 + replace，保持原子性。
+    """
+    dir_path.mkdir(parents=True, exist_ok=True)
+    existing = {
+        p.relative_to(dir_path).as_posix(): p
+        for p in dir_path.rglob("*")
+        if p.is_file()
+    }
+    for rel, path in existing.items():
+        if rel not in desired:
+            path.unlink()
+    subdirs = sorted(
+        (p for p in dir_path.rglob("*") if p.is_dir()),
+        key=lambda p: len(p.parts),
+        reverse=True,
+    )
+    for sub in subdirs:
+        try:
+            sub.rmdir()
+        except OSError:
+            pass
+    for rel, payload in desired.items():
+        target = dir_path / rel
+        if target.exists() and target.read_bytes() == payload:
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        tmp_path = target.with_suffix(f"{target.suffix}.tmp")
+        tmp_path.write_bytes(payload)
+        tmp_path.replace(target)
 
 
 def _write_json(path: Path, data: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp_path = path.with_suffix(f"{path.suffix}.tmp")
-    tmp_path.write_text(
-        json.dumps(data, ensure_ascii=False, separators=(",", ":")),
-        encoding="utf-8",
+    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode(
+        "utf-8"
     )
+    if path.exists() and path.read_bytes() == payload:
+        return
+    tmp_path = path.with_suffix(f"{path.suffix}.tmp")
+    tmp_path.write_bytes(payload)
     tmp_path.replace(path)
 
 
-def _write_segments(segments_dir: Path, entry: dict) -> None:
+def _segment_payloads(entry: dict) -> dict[str, str]:
+    """计算一个 segmented 条目的分段文件集合：{相对路径: 文本}。"""
     content = str(entry.get("content", "") or "")
     revision_id = str(entry.get("current_revision_id", "") or "")
     segment_size = int(
         entry.get("segment_size_hint", DEFAULT_SEGMENT_SIZE) or DEFAULT_SEGMENT_SIZE
     )
-    revision_dir = segments_dir / revision_id
-    revision_dir.mkdir(parents=True, exist_ok=True)
     total = int(entry.get("segment_count", 0) or 0)
+    payloads: dict[str, str] = {}
     for index in range(1, total + 1):
         start = (index - 1) * segment_size
         end = min(len(content), start + segment_size)
-        (revision_dir / f"{index}.txt").write_text(content[start:end], encoding="utf-8")
+        payloads[f"{revision_id}/{index}.txt"] = content[start:end]
+    return payloads
