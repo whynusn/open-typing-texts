@@ -4,6 +4,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlparse
 
 from .server_http import err as _err, json_body as _json_body, json_resp as _json_resp
+from .timeutil import utc_iso_from_ts, utc_now_iso
 from .server_state import (
     SOURCE_KEY_RE,
     get_write_lock as _get_write_lock,
@@ -45,9 +46,7 @@ class AdminEntryRoutes:
                         "title": d.get("title", ""),
                         "content": d["content"],
                         "metadata": d.get("metadata", {}),
-                        "fetched_at": time.strftime(
-                            "%Y-%m-%dT%H:%M:%S+08:00", time.localtime(f.stat().st_mtime)
-                        ),
+                        "fetched_at": utc_iso_from_ts(f.stat().st_mtime),
                     }
                 ]
             for e in entries:
@@ -105,7 +104,7 @@ class AdminEntryRoutes:
         content_dir = self.data_dir / "content"
         content_dir.mkdir(parents=True, exist_ok=True)
         fpath = content_dir / f"{source_key}.json"
-        now_iso = time.strftime("%Y-%m-%dT%H:%M:%S+08:00", time.localtime())
+        now_iso = utc_now_iso()
         with _get_write_lock(source_key):
             if fpath.exists():
                 try:

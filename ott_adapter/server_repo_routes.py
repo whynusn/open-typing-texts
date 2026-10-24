@@ -15,6 +15,7 @@ from pathlib import Path
 
 from .server_http import json_resp as _json_resp
 from .server_state import read_index as _read_index
+from .timeutil import utc_now_iso
 
 REPO_VERSION = "1.0"
 
@@ -50,7 +51,7 @@ class RepoManifestRoutes:
             "description": "本机 OTT 适配器（OTT Core v1 数据面）自描述仓库",
             "maintainer": {"name": "open-typing-texts"},
             "license": "MIT",
-            "updated_at": time.strftime("%Y-%m-%dT%H:%M:%S+08:00"),
+            "updated_at": utc_now_iso(),
             "mirrors": [
                 {"url": f"{base}/ott-repo.json", "priority": 1},
             ],

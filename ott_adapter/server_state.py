@@ -5,6 +5,7 @@ import time
 from pathlib import Path
 
 from .scheduler import rebuild_index
+from .timeutil import utc_iso_from_ts
 
 SOURCE_KEY_RE = re.compile(r"^[a-zA-Z0-9_]+$")
 SCHEDULES_FILE = "schedules.json"
@@ -82,12 +83,8 @@ def update_last_run(data_dir, name):
             return
         content_file = data_dir / "content" / f"{name}.json"
         if content_file.exists():
-            schedules["schedules"][name]["last_run"] = (
-                time.strftime(
-                    "%Y-%m-%dT%H:%M:%S",
-                    time.gmtime(content_file.stat().st_mtime + 8 * 3600),
-                )
-                + "+08:00"
+            schedules["schedules"][name]["last_run"] = utc_iso_from_ts(
+                content_file.stat().st_mtime
             )
             save_schedules(data_dir, schedules)
 

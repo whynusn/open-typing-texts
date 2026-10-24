@@ -32,7 +32,7 @@ def _load_data():
             "title": d.pop("title", ""),
             "content": d.pop("content", ""),
             "metadata": d.pop("metadata", {{}}),
-            "fetched_at": time.strftime("%Y-%m-%dT%H:%M:%S+08:00", time.localtime()),
+            "fetched_at": time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime()),
         }}]
     d.setdefault("entries", [])
     return d
@@ -40,7 +40,7 @@ def _load_data():
 
 def _append_entry(d, entry):
     """追加一条记录，顶层保留最新内容以兼容旧客户端。"""
-    entry["fetched_at"] = time.strftime("%Y-%m-%dT%H:%M:%S+08:00", time.localtime())
+    entry["fetched_at"] = time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime())
     content = entry.get("content", "")
     for i, e in enumerate(d["entries"]):
         if e.get("content") == content:

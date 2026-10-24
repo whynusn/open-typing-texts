@@ -7,6 +7,8 @@ import shutil
 import time
 from pathlib import Path
 
+from .timeutil import utc_iso_from_ts
+
 INLINE_CONTENT_CHAR_LIMIT = 4096
 DEFAULT_SEGMENT_SIZE = 1000
 IDENTIFIER_RE = re.compile(r"^[a-zA-Z0-9_]+$")
@@ -213,10 +215,7 @@ def _raw_entries(data: dict, top_meta: dict, path: Path) -> list[dict]:
                 "title": data.get("title", ""),
                 "content": content,
                 "metadata": top_meta,
-                "fetched_at": time.strftime(
-                    "%Y-%m-%dT%H:%M:%S+08:00",
-                    time.localtime(path.stat().st_mtime),
-                ),
+                "fetched_at": utc_iso_from_ts(path.stat().st_mtime),
             }
         ]
     return []
