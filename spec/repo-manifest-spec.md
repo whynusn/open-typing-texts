@@ -113,6 +113,31 @@ Directory (optional)        repo-of-repos; discovery layer; never nested
 
 ## Source Types
 
+### Source-level `rights` (D6, all source types)
+
+Every source MAY carry a source-level `rights` object — the governance
+metadata for that source, defined once as `$defs.sourceRights` in the schema
+(`ott-script` adds `min_api_level` alongside it; the rule-internal
+`rule.rights.min_api_level` keeps its own meaning and is untouched):
+
+| Field | Type | Rule |
+|:---|:---|:---|
+| `license` | enum | `CC0` / `public-domain` / `CC-BY` / `CC-BY-SA` / `original` / `mixed` / `unknown`. `unknown` = licence not established (the honest default for rule/bridge sources whose content licence is upstream-controlled); `mixed` = the source aggregates entries under different licences (a community texts library — each entry carries its own licence). |
+| `provenance` | string, ≤200 chars | Short human-readable origin of the content (upstream name/URL, or a per-entry pointer). |
+| `status` | enum, default `active` | `active` / `disputed` / `taken-down`. |
+
+Status semantics (clients MUST implement): `active` is served normally;
+`disputed` keeps serving but clients show a warning; `taken-down` means
+clients MUST NOT serve the source — already-downloaded entries stay local,
+history is kept for audit, and the source stays in the manifest (marked, not
+deleted) so the takedown itself remains traceable. Absent `rights` (or absent
+`status`) means `active` with licence `unknown`.
+
+`rights` is display + gating metadata only. It never replaces the manifest
+signature, the TOFU trust decision, or the L3 signature gate, and it never
+grants a source any capability. Hubs set it when they build the manifest;
+the takedown flow that flips `status` lives in the hub's `TAKEDOWN.md`.
+
 ### `ott-instance`
 
 Points at an OTT Core v1 deployment (Static and/or Service Profile).
@@ -346,7 +371,7 @@ Supporting schemas (same draft, each validated by its own fixture pack):
 
 | Schema | Scope |
 |:---|:---|
-| [`schemas/ott-repo.schema.json`](schemas/ott-repo.schema.json) | Manifest contract; `ott-rule` sources fold in the L1.5 DSL fields (`steps`/`permissions`/`rights`/`request.body`) |
+| [`schemas/ott-repo.schema.json`](schemas/ott-repo.schema.json) | Manifest contract; `ott-rule` sources fold in the L1.5 DSL fields (`steps`/`permissions`/`rights`/`request.body`); every source type MAY carry source-level `rights` (`license`/`provenance`/`status`, D6) |
 | [`schemas/ott-rule-v2.schema.json`](schemas/ott-rule-v2.schema.json) | L1.5 DSL rule field validation (45-primitive whitelist, step limits, transform/steps mutual exclusion) |
 | [`schemas/ott-bridge-response.schema.json`](schemas/ott-bridge-response.schema.json) | `ott-bridge` `generic-http` response body (single entry or `entries` list) |
 | [`schemas/ott-adapter-v1.schema.json`](schemas/ott-adapter-v1.schema.json) | Adapter package format (see `adapter-package.md`) |

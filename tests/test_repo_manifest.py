@@ -26,6 +26,7 @@ VALID_FIXTURES = [
     "valid-directory.json",
     "valid-repository-mix.json",
     "valid-script.json",
+    "valid-rights.json",
 ]
 
 INVALID_FIXTURES = [
@@ -43,6 +44,7 @@ INVALID_FIXTURES = [
     "invalid-directory-contains-non-ref.json",
     "invalid-script-missing-url.json",
     "invalid-script-non-https.json",
+    "invalid-rights-bad-status.json",
 ]
 
 
