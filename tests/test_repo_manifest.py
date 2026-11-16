@@ -1,7 +1,7 @@
 """OTT Repo v1 manifest validation tests.
 
 Loads canonical fixtures from tests/fixtures/ott/repo-manifests/ and validates
-against schemas/ott-repo.schema.json. Valid fixtures MUST pass; invalid
+against spec/schemas/ott-repo.schema.json. Valid fixtures MUST pass; invalid
 fixtures MUST fail. Extends the existing compatibility pack mechanism.
 """
 
@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-SCHEMA_PATH = ROOT / "schemas" / "ott-repo.schema.json"
+SCHEMA_PATH = ROOT / "spec" / "schemas" / "ott-repo.schema.json"
 FIXTURES = ROOT / "tests" / "fixtures" / "ott" / "repo-manifests"
 
 VALID_FIXTURES = [
@@ -26,6 +26,7 @@ VALID_FIXTURES = [
     "valid-directory.json",
     "valid-repository-mix.json",
     "valid-script.json",
+    "valid-rights.json",
 ]
 
 INVALID_FIXTURES = [
@@ -43,6 +44,7 @@ INVALID_FIXTURES = [
     "invalid-directory-contains-non-ref.json",
     "invalid-script-missing-url.json",
     "invalid-script-non-https.json",
+    "invalid-rights-bad-status.json",
 ]
 
 

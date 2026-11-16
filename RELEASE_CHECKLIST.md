@@ -2,8 +2,8 @@
 
 ## Protocol
 
-- [ ] `OTT_SPEC.md` still names OTT Core `1.0` as the public protocol.
-- [ ] `SPEC.md` remains only a pointer to `OTT_SPEC.md` and `LEGACY_SPEC.md`.
+- [ ] `spec/OTT_SPEC.md` still names OTT Core `1.0` as the public protocol.
+- [ ] `spec/SPEC.md` remains only a pointer to `spec/OTT_SPEC.md` and `spec/LEGACY_SPEC.md`.
 - [ ] `registry_index.json version: 2` is described only as legacy adapter schema, not OTT v2.
 
 ## Compatibility

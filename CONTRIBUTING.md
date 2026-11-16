@@ -1,6 +1,6 @@
 # 如何向 OTT 贡献新脚本
 
-本文档描述如何贡献一个本地抓取脚本，以及如何发布一个去中心化 OTT Repo 源。OTT Core v1 的权威协议见 [OTT_SPEC.md](OTT_SPEC.md)，OTT Repo v1（源分发控制面）见 [docs/repo-manifest-spec.md](docs/repo-manifest-spec.md)。贡献脚本时，你只提交 `scripts/fetch_xxx.py`；不要提交 `content/` 下真实抓取内容。
+本文档描述如何贡献一个本地抓取脚本，以及如何发布一个去中心化 OTT Repo 源。OTT Core v1 的权威协议见 [OTT_SPEC.md](spec/OTT_SPEC.md)，OTT Repo v1（源分发控制面）见 [spec/repo-manifest-spec.md](spec/repo-manifest-spec.md)。贡献脚本时，你只提交 `scripts/fetch_xxx.py`；不要提交 `content/` 下真实抓取内容。
 
 ## 0. 快速路径：想发布一个"源"而不是脚本？
 
@@ -167,7 +167,7 @@ PR 描述请包含：
 
 ## 7. 发布一个 Repo 源
 
-去中心化源通过 **OTT Repo v1 manifest** 分发（`ott-repo.json`），客户端（如 typetype）订阅 manifest URL 后即可发现源。协议细节见 [docs/repo-manifest-spec.md](docs/repo-manifest-spec.md)，权威 schema 为 `schemas/ott-repo.schema.json`。
+去中心化源通过 **OTT Repo v1 manifest** 分发（`ott-repo.json`），客户端（如 typetype）订阅 manifest URL 后即可发现源。协议细节见 [spec/repo-manifest-spec.md](spec/repo-manifest-spec.md)，权威 schema 为 `spec/schemas/ott-repo.schema.json`。
 
 ### 7.1 选择源类型
 
@@ -221,7 +221,7 @@ uv pip install jsonschema
 python -c "
 import json, jsonschema
 m = json.load(open('ott-repo.json'))
-s = json.load(open('schemas/ott-repo.schema.json'))
+s = json.load(open('spec/schemas/ott-repo.schema.json'))
 jsonschema.validate(m, s)
 print('manifest OK, sources:', len(m['sources']))
 "
@@ -230,7 +230,7 @@ print('manifest OK, sources:', len(m['sources']))
 python -c "
 import json, jsonschema
 m = json.load(open('ott-repo.json'))
-s = json.load(open('schemas/ott-rule-v2.schema.json'))
+s = json.load(open('spec/schemas/ott-rule-v2.schema.json'))
 for src in m['sources']:
     if src.get('type') == 'ott-rule':
         jsonschema.validate(src['rule'], s)

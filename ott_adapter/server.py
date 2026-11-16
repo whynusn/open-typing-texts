@@ -1,4 +1,7 @@
+import hmac
+import os
 import re
+import secrets
 import time
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -37,6 +40,9 @@ class OttHandler(
     BaseHTTPRequestHandler,
 ):
     data_dir = Path(".")
+    # 管理令牌：start_server 启动时注入（环境变量 OTT_ADMIN_TOKEN 或随机生成）。
+    # 未配置令牌时管理接口一律拒绝（secure by default），测试可直接赋值本属性。
+    admin_token: str | None = None
     _start_time = time.time()
 
     def log_message(self, format, *args):
@@ -106,6 +112,10 @@ class OttHandler(
         if admin_path:
             if not self._admin_origin_allowed():
                 return _err(self, "Admin API requires same-origin request", 403)
+            if not self._admin_token_ok():
+                return _err(
+                    self, "Admin API requires a valid X-OTT-Admin-Token header", 401
+                )
             if self._route_admin(method, admin_path):
                 return
 
@@ -241,7 +251,9 @@ class OttHandler(
         else:
             self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header(
+            "Access-Control-Allow-Headers", "Content-Type, X-OTT-Admin-Token"
+        )
 
     def _is_admin_request_path(self, path):
         return (
@@ -257,6 +269,18 @@ class OttHandler(
         host = self.headers.get("Host", "")
         return parsed.scheme == "http" and parsed.netloc == host
 
+    def _admin_token_ok(self):
+        """管理令牌校验：Origin 检查之外的第二道门（防 DNS rebinding 等同源绕过）。
+
+        令牌来源：OttHandler.admin_token（start_server 注入）或环境变量
+        OTT_ADMIN_TOKEN。两者皆无 → 拒绝（secure by default）。
+        """
+        token = type(self).admin_token or os.environ.get("OTT_ADMIN_TOKEN")
+        if not token:
+            return False
+        provided = self.headers.get("X-OTT-Admin-Token", "")
+        return hmac.compare_digest(provided, token)
+
 
 class ThreadLimitedServer(ThreadingHTTPServer):
     _pool = ThreadPoolExecutor(max_workers=8)
@@ -267,10 +291,15 @@ class ThreadLimitedServer(ThreadingHTTPServer):
 
 def start_server(port, data_dir):
     OttHandler.data_dir = Path(data_dir)
+    if not OttHandler.admin_token:
+        OttHandler.admin_token = (
+            os.environ.get("OTT_ADMIN_TOKEN") or secrets.token_hex(16)
+        )
     server = ThreadLimitedServer(("127.0.0.1", port), OttHandler)
     print(f" OTT 适配器 {__version__} 已启动（OTT Core v1）")
     print(f"   地址: http://127.0.0.1:{port}")
     print(f"   数据: {data_dir}")
+    print(f"   管理界面（含令牌）: http://127.0.0.1:{port}/?token={OttHandler.admin_token}")
     print(" Ctrl+C 停止")
     try:
         server.serve_forever()

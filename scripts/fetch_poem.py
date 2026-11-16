@@ -34,7 +34,7 @@ def _load_data():
                 "content": d.pop("content", ""),
                 "metadata": d.pop("metadata", {}),
                 "fetched_at": time.strftime(
-                    "%Y-%m-%dT%H:%M:%S+08:00", time.localtime()
+                    "%Y-%m-%dT%H:%M:%S+00:00", time.gmtime()
                 ),
             }
         ]
@@ -43,7 +43,7 @@ def _load_data():
 
 
 def _append_entry(d, entry):
-    entry["fetched_at"] = time.strftime("%Y-%m-%dT%H:%M:%S+08:00", time.localtime())
+    entry["fetched_at"] = time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime())
     content = entry.get("content", "")
     for i, e in enumerate(d["entries"]):
         if e.get("content") == content:

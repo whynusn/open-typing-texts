@@ -31,12 +31,12 @@ OTT Core v1 只定义客户端只读分发协议：source、entry summary、entr
 
 | 文档 | 职责 |
 |:---|:---|
-| [OTT_SPEC.md](OTT_SPEC.md) | OTT Core v1 权威规范：Service Profile、Static Profile、Admin Profile |
-| [docs/repo-manifest-spec.md](docs/repo-manifest-spec.md) | OTT Repo v1 权威规范：去中心化源分发控制面（订阅、信任、签名、L0-L3 源类型） |
-| [LEGACY_SPEC.md](LEGACY_SPEC.md) | 旧 `registry_index.json` / `content/{source_key}.json` 兼容格式 |
-| [COMPATIBILITY.md](COMPATIBILITY.md) | 兼容矩阵与 canonical fixture pack |
+| [spec/OTT_SPEC.md](spec/OTT_SPEC.md) | OTT Core v1 权威规范：Service Profile、Static Profile、Admin Profile |
+| [spec/repo-manifest-spec.md](spec/repo-manifest-spec.md) | OTT Repo v1 权威规范：去中心化源分发控制面（订阅、信任、签名、L0-L3 源类型） |
+| [spec/LEGACY_SPEC.md](spec/LEGACY_SPEC.md) | 旧 `registry_index.json` / `content/{source_key}.json` 兼容格式 |
+| [spec/COMPATIBILITY.md](spec/COMPATIBILITY.md) | 兼容矩阵与 canonical fixture pack |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | 脚本贡献与本地验证流程（含 Repo 源发布指引） |
-| [docs/adapter-package.md](docs/adapter-package.md) | OTT 适配器包 v1 格式与签名规范 |
+| [spec/adapter-package.md](spec/adapter-package.md) | OTT 适配器包 v1 格式与签名规范 |
 | [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) | 发布前兼容与 CI 边界检查 |
 
 `registry_index.json version: 2` 是历史 adapter index schema，不是 OTT v2。本仓库当前公开协议版本是 OTT Core `1.0`，HTTP 服务路径为 `/ott/v1`。
@@ -142,17 +142,19 @@ Base URL: `http://127.0.0.1:18888`
 
 ```text
 open-typing-texts/
-├── ott_adapter/             # adapter Python 包
+├── spec/                    # OTT 协议规范（规范性文档 + JSON Schema，见 spec/README.md）
+│   ├── OTT_SPEC.md          # Core v1 权威规范
+│   ├── repo-manifest-spec.md # Repo v1 权威规范
+│   ├── LEGACY_SPEC.md       # legacy 兼容格式
+│   └── schemas/             # 全部 JSON Schema（权威校验定义）
+├── ott_adapter/             # 参考适配器 Python 包（非规范实现）
 │   ├── __main__.py          # CLI 入口：ott-adapter
 │   ├── ott_core.py          # Core v1 normalize/static profile helpers
 │   ├── server.py            # HTTP 服务 + Web UI
 │   └── scheduler.py         # 抓取调度 + 热更新
 ├── scripts/
 │   ├── fetch_poem.py        # 示例脚本
-│   ├── fetch_jisubei.py     # 示例脚本
-│   └── gen_index.py         # legacy index 生成
-├── OTT_SPEC.md              # Core v1 权威规范
-├── LEGACY_SPEC.md           # legacy 兼容格式
+│   └── fetch_jisubei.py     # 示例脚本
 ├── CONTRIBUTING.md          # 贡献指南
 └── pyproject.toml
 ```
