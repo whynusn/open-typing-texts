@@ -22,9 +22,9 @@
         },
         "status": {
           "type": "string",
-          "enum": ["active", "disputed", "taken-down"],
+          "enum": ["active", "disputed", "taken-down", "unmaintained"],
           "default": "active",
-          "description": "Governance status. 'active': served normally. 'disputed': rights under dispute — clients keep serving but show a warning. 'taken-down': clients MUST NOT serve this source (entries already downloaded stay local; history is kept for audit). Absent means 'active'."
+          "description": "Governance status. 'active': served normally. 'disputed': rights under dispute — clients keep serving but show a warning. 'taken-down': clients MUST NOT serve this source (entries already downloaded stay local; history is kept for audit). 'unmaintained': no maintainer claims the source any more — clients keep serving it but show it downgraded (no one is watching upstream changes). Absent means 'active'."
         }
       }
     }
@@ -325,7 +325,7 @@
                     "min_api_level": { "type": "integer", "minimum": 1, "description": "Client API level required; lower clients skip this source as incompatible." },
                     "license": { "type": "string", "enum": ["CC0", "public-domain", "CC-BY", "CC-BY-SA", "original", "mixed", "unknown"], "description": "Content licence of this source; 'unknown' = not established." },
                     "provenance": { "type": "string", "maxLength": 200, "description": "Short human-readable source of the content (upstream name/URL)." },
-                    "status": { "type": "string", "enum": ["active", "disputed", "taken-down"], "default": "active", "description": "Governance status; 'taken-down' means clients MUST NOT serve this source." }
+                    "status": { "type": "string", "enum": ["active", "disputed", "taken-down", "unmaintained"], "default": "active", "description": "Governance status; 'taken-down' means clients MUST NOT serve this source; 'unmaintained' means no maintainer claims the source — clients keep serving it but show it downgraded." }
                   }
                 },
                 "tags": { "type": "array", "items": { "type": "string" } }

@@ -27,6 +27,7 @@ VALID_FIXTURES = [
     "valid-repository-mix.json",
     "valid-script.json",
     "valid-rights.json",
+    "valid-rights-unmaintained.json",
 ]
 
 INVALID_FIXTURES = [

@@ -124,13 +124,16 @@ metadata for that source, defined once as `$defs.sourceRights` in the schema
 |:---|:---|:---|
 | `license` | enum | `CC0` / `public-domain` / `CC-BY` / `CC-BY-SA` / `original` / `mixed` / `unknown`. `unknown` = licence not established (the honest default for rule/bridge sources whose content licence is upstream-controlled); `mixed` = the source aggregates entries under different licences (a community texts library — each entry carries its own licence). |
 | `provenance` | string, ≤200 chars | Short human-readable origin of the content (upstream name/URL, or a per-entry pointer). |
-| `status` | enum, default `active` | `active` / `disputed` / `taken-down`. |
+| `status` | enum, default `active` | `active` / `disputed` / `taken-down` / `unmaintained`. |
 
 Status semantics (clients MUST implement): `active` is served normally;
 `disputed` keeps serving but clients show a warning; `taken-down` means
 clients MUST NOT serve the source — already-downloaded entries stay local,
 history is kept for audit, and the source stays in the manifest (marked, not
-deleted) so the takedown itself remains traceable. Absent `rights` (or absent
+deleted) so the takedown itself remains traceable. `unmaintained` means no
+maintainer claims the source any more (see the hub's `claims.json`): clients
+keep serving it, but show it downgraded — no one is watching upstream
+changes, so entries may go stale without warning. Absent `rights` (or absent
 `status`) means `active` with licence `unknown`.
 
 `rights` is display + gating metadata only. It never replaces the manifest
