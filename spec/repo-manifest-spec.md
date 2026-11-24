@@ -106,6 +106,7 @@ Directory (optional)        repo-of-repos; discovery layer; never nested
 | `repo_id` | ✅ | Stable identity; reverse-domain or `key:ed25519:<24-hex fingerprint>` |
 | `name` | ✅ | Human display name |
 | `mirrors` | ✅ | ≥1 URL serving this same manifest; clients try ascending `priority` |
+| `ipfs_cid` | optional | IPFS directory CID of this repo's tree — the fourth mirror channel. Clients use it as a last-resort fallback via public read gateways (`https://<gateway>/ipfs/<cid>/<path-in-repo>`); see §Failover. Invalid CIDs are ignored by clients (defensive drop, not a manifest rejection); the schema pattern only guards the shape. The CID is recorded by the maintainer after pinning the tree — clients never mint one, and an unpinned CID simply fails over to nothing. |
 | `trust` | optional | See §Trust. `required: false` by default and SHOULD stay so |
 | `requires` | optional | Client capability negotiation (Kazumi API-level style); unmet ⇒ mark whole repo incompatible, never silently degrade |
 | `sources` | ✅ (`repository`) | See §Source Types |
@@ -356,7 +357,14 @@ outside a signature-gated, restricted sandbox.
   86400 s, overridable per subscription; offline ⇒ serve cached manifest
   regardless of TTL (stale-while-revalidate mirroring the Core client cache).
 - **Failover**: mirrors ascending `priority`; unhealthy mirrors back off
-  exponentially and recover automatically.
+  exponentially and recover automatically. When `ipfs_cid` is declared,
+  public IPFS gateways are tried last — after the primary address, the
+  jsDelivr mapping, prefix mirrors, and explicit mirrors — for both the
+  manifest itself (from the second fetch on, once the CID is known from a
+  cached manifest) and entry fetches. The in-repo path is derived from the
+  GitHub raw / jsDelivr form of the URL; URLs that cannot be mapped to a
+  repo tree never use the IPFS channel. Gateways need no account and cost
+  nothing; a CID nobody has pinned simply fails over to nothing.
 - **Aggregation**: sources from all enabled repos are namespaced by authority;
   the same `entry_id` under different authorities is a different entry.
 - **Incompatibility**: unmet `requires` marks the repo incompatible with a

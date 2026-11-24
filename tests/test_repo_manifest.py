@@ -28,6 +28,7 @@ VALID_FIXTURES = [
     "valid-script.json",
     "valid-rights.json",
     "valid-rights-unmaintained.json",
+    "valid-ipfs-cid.json",
 ]
 
 INVALID_FIXTURES = [
@@ -46,6 +47,7 @@ INVALID_FIXTURES = [
     "invalid-script-missing-url.json",
     "invalid-script-non-https.json",
     "invalid-rights-bad-status.json",
+    "invalid-ipfs-cid.json",
 ]
 
 

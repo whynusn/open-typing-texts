@@ -69,6 +69,11 @@
         }
       }
     },
+    "ipfs_cid": {
+      "type": "string",
+      "pattern": "^(Qm[1-9A-HJ-NP-Za-km-z]{44}|baf[a-z2-7]{55,90})$",
+      "description": "Optional IPFS directory CID of this repo's tree (ADR-463 / hub ADR-010): the fourth mirror channel. Clients use it as a last-resort fallback via public read gateways (ipfs.io / dweb.link / cf-ipfs.com): https://<gateway>/ipfs/<cid>/<path-in-repo>. The CID is recorded by the maintainer after pinning the tree; clients never mint one, and an unpinned CID simply fails over to nothing. Invalid CIDs are ignored by clients (defensive drop, not a manifest rejection)."
+    },
     "trust": {
       "type": "object",
       "additionalProperties": false,
