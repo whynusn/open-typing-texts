@@ -142,6 +142,21 @@ signature, the TOFU trust decision, or the L3 signature gate, and it never
 grants a source any capability. Hubs set it when they build the manifest;
 the takedown flow that flips `status` lives in the hub's `TAKEDOWN.md`.
 
+### `source_id` (ADR-465, all served source types)
+
+Every served source (`ott-instance` / `ott-rule` / `ott-bridge` /
+`ott-script`) MAY carry `source_id`: the hub-local stable id of the source
+— the key the registry uses to publish claims for it. A registry publishes
+claims as `(repo_id, source_id, claimed_by, since)`; clients match them
+against this field to show the claim intermediate state: a source that is
+claimed but whose manifest `rights.status` has not yet flipped back from
+`unmaintained` is shown as "claimed" instead of "unmaintained" (the
+maintainer stepped up; the status update is still pending). `source_id` is
+not an authority and not a trust signal — it only names the source inside
+its own repo. Rule sources MAY omit it; clients then fall back to
+`rule_id` (the same namespace). Sources without any usable id simply never
+match a claim.
+
 ### `ott-instance`
 
 Points at an OTT Core v1 deployment (Static and/or Service Profile).

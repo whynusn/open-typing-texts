@@ -120,6 +120,7 @@
               "additionalProperties": false,
               "properties": {
                 "type": { "const": "ott-instance" },
+                "source_id": { "type": "string", "minLength": 1, "description": "Hub-local stable id of this source (ADR-465): the claim key. The registry publishes claims as (repo_id, source_id); clients match them against this field. Not an authority and not a trust signal." },
                 "authority": { "type": "string", "minLength": 1 },
                 "label": { "type": "string" },
                 "endpoints": {
@@ -149,6 +150,7 @@
               "additionalProperties": false,
               "properties": {
                 "type": { "const": "ott-rule" },
+                "source_id": { "type": "string", "minLength": 1, "description": "Hub-local stable id of this source (ADR-465): the claim key. The registry publishes claims as (repo_id, source_id); clients match them against this field. May be omitted — clients then fall back to rule_id. Not an authority and not a trust signal." },
                 "rule_id": { "type": "string", "minLength": 1 },
                 "label": { "type": "string" },
                 "rule": {
@@ -293,6 +295,7 @@
               "additionalProperties": false,
               "properties": {
                 "type": { "const": "ott-bridge" },
+                "source_id": { "type": "string", "minLength": 1, "description": "Hub-local stable id of this source (ADR-465): the claim key. The registry publishes claims as (repo_id, source_id); clients match them against this field. Not an authority and not a trust signal." },
                 "bridge_kind": { "type": "string", "minLength": 1 },
                 "endpoint": { "type": "string", "format": "uri" },
                 "label": { "type": "string" },
@@ -310,6 +313,7 @@
               "additionalProperties": false,
               "properties": {
                 "type": { "const": "ott-script" },
+                "source_id": { "type": "string", "minLength": 1, "description": "Hub-local stable id of this source (ADR-465): the claim key. The registry publishes claims as (repo_id, source_id); clients match them against this field. Not an authority and not a trust signal." },
                 "url": { "type": "string", "format": "uri", "pattern": "^https?://", "description": "Public http(s) URL of the script payload (.py). L3 executes only when the repo trust_state is verified (signature gate)." },
                 "label": { "type": "string" },
                 "default_enabled": { "type": "boolean", "default": true },
