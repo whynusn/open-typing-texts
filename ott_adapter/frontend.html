@@ -692,8 +692,20 @@ function closeModal(id) {
 
 /* ═══ API 辅助 ═══ */
 
+/* 管理令牌：启动横幅给出的 /?token=... 链接会把令牌存入 sessionStorage，
+   之后所有管理 API 请求自动携带 X-OTT-Admin-Token 头。 */
+(function () {
+  const m = location.search.match(/[?&]token=([0-9a-fA-F]+)/);
+  if (m) {
+    sessionStorage.setItem('ott_admin_token', m[1]);
+    history.replaceState(null, '', location.pathname);
+  }
+})();
+
 async function api(method, path, body) {
   const opts = { method, headers: {} };
+  const _token = sessionStorage.getItem('ott_admin_token');
+  if (_token) opts.headers['X-OTT-Admin-Token'] = _token;
   if (body) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
   const r = await fetch(path, opts);
   const data = await r.json();

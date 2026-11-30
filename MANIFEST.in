@@ -1,12 +1,15 @@
 include README.md
 include CONTRIBUTING.md
-include SPEC.md
-include LEGACY_SPEC.md
-include OTT_SPEC.md
-include COMPATIBILITY.md
+include spec/SPEC.md
+include spec/LEGACY_SPEC.md
+include spec/OTT_SPEC.md
+include spec/COMPATIBILITY.md
+include spec/adapter-package.md
+include spec/repo-manifest-spec.md
+include spec/signing-key-management.md
 include RELEASE_CHECKLIST.md
 include pyproject.toml
-recursive-include schemas *.json
+recursive-include spec/schemas *.json
 recursive-include scripts *.py
 recursive-include ott_adapter *.py
 recursive-include ott_adapter *.html

@@ -155,13 +155,13 @@ def _append_entry(entry: dict) -> None:
                 "content": d.pop("content", ""),
                 "metadata": d.pop("metadata", {}),
                 "fetched_at": time.strftime(
-                    "%Y-%m-%dT%H:%M:%S+08:00", time.localtime()
+                    "%Y-%m-%dT%H:%M:%S+00:00", time.gmtime()
                 ),
             }
         ]
     d.setdefault("entries", [])
     entry["source_key"] = source_key
-    entry["fetched_at"] = time.strftime("%Y-%m-%dT%H:%M:%S+08:00", time.localtime())
+    entry["fetched_at"] = time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime())
     content = entry.get("content", "")
     for i, e in enumerate(d["entries"]):
         if e.get("content") == content:

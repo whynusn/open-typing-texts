@@ -29,7 +29,10 @@ class T7ThreadPoolTest(OttAdapterTest):
         thread.start()
         time.sleep(1)
 
-        response = url_request.urlopen(f"http://127.0.0.1:{port}/api/status", timeout=5)
+        request = url_request.Request(
+            f"http://127.0.0.1:{port}/api/status", headers=self._admin_headers()
+        )
+        response = url_request.urlopen(request, timeout=5)
         self.assertEqual(response.status, 200)
         self.assertIn("version", json.loads(response.read()))
 
@@ -61,6 +64,7 @@ class T7ThreadPoolTest(OttAdapterTest):
         script.write_text("print('safe')\n", encoding="utf-8")
         server = ThreadLimitedServer(("127.0.0.1", 0), OttHandler)
         OttHandler.data_dir = self.data_dir
+        OttHandler.admin_token = "test-admin-token"
         port = server.server_address[1]
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
@@ -79,7 +83,10 @@ class T7ThreadPoolTest(OttAdapterTest):
         request = url_request.Request(
             f"http://127.0.0.1:{port}/api/scripts/bad/save",
             data=payload,
-            headers={"Content-Type": "application/json"},
+            headers={
+                "Content-Type": "application/json",
+                "X-OTT-Admin-Token": "test-admin-token",
+            },
             method="POST",
         )
         try:
@@ -106,13 +113,17 @@ class T7ThreadPoolTest(OttAdapterTest):
         )
         server = ThreadLimitedServer(("127.0.0.1", 0), OttHandler)
         OttHandler.data_dir = self.data_dir
+        OttHandler.admin_token = "test-admin-token"
         port = server.server_address[1]
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         request = url_request.Request(
             f"http://127.0.0.1:{port}/api/scripts/bad/run",
             data=b"{}",
-            headers={"Content-Type": "application/json"},
+            headers={
+                "Content-Type": "application/json",
+                "X-OTT-Admin-Token": "test-admin-token",
+            },
             method="POST",
         )
         try:

@@ -67,16 +67,27 @@ class OttAdapterTest(unittest.TestCase):
         time.sleep(0.5)
         return port
 
+    def _admin_headers(self) -> dict:
+        """管理接口请求头：携带 start_server 注入的 OttHandler.admin_token。"""
+        from ott_adapter.server import OttHandler
+
+        token = OttHandler.admin_token
+        return {"X-OTT-Admin-Token": token} if token else {}
+
     def _get_json(self, port: int, path: str) -> dict:
-        with urllib.request.urlopen(f"http://127.0.0.1:{port}{path}", timeout=5) as r:
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port}{path}", headers=self._admin_headers()
+        )
+        with urllib.request.urlopen(request, timeout=5) as r:
             self.assertEqual(r.status, 200)
             return json.loads(r.read())
 
     def _request_json(self, port: int, path: str) -> tuple[int, dict]:
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port}{path}", headers=self._admin_headers()
+        )
         try:
-            with urllib.request.urlopen(
-                f"http://127.0.0.1:{port}{path}", timeout=5
-            ) as r:
+            with urllib.request.urlopen(request, timeout=5) as r:
                 return r.status, json.loads(r.read())
         except urllib.error.HTTPError as e:
             return e.code, json.loads(e.read())
@@ -85,7 +96,7 @@ class OttAdapterTest(unittest.TestCase):
         request = urllib.request.Request(
             f"http://127.0.0.1:{port}{path}",
             data=json.dumps(body or {}).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
+            headers={"Content-Type": "application/json", **self._admin_headers()},
             method="POST",
         )
         with urllib.request.urlopen(request, timeout=5) as response:

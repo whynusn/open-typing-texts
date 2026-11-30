@@ -4,6 +4,7 @@ from pathlib import Path
 
 from . import __version__
 from .server_http import err as _err, json_body as _json_body, json_resp as _json_resp
+from .timeutil import utc_iso_from_ts
 from .server_state import (
     SOURCE_KEY_RE,
     get_schedules as _get_schedules,
@@ -43,11 +44,8 @@ class AdminSourceRoutes:
                 "adapter_version": __version__,
                 "ott_core_version": "1.0",
                 "uptime": int(now - self._start_time),
-                "started_at": time.strftime(
-                    "%Y-%m-%dT%H:%M:%S", time.gmtime(self._start_time + 8 * 3600)
-                )
-                + "+08:00",
-                "now_iso": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)),
+                "started_at": utc_iso_from_ts(self._start_time),
+                "now_iso": utc_iso_from_ts(now),
                 "stats": {
                     "sources": len(sources),
                     "scripts": len(scripts),

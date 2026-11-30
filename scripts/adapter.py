@@ -1,7 +1,7 @@
 """OTT 适配器包 SDK 命令行工具（ADR-011 Phase 2.5）。
 
 适配器包格式与权威 schema 见本仓
-（docs/adapter-package.md、schemas/ott-adapter-v1.schema.json）。
+（spec/adapter-package.md、spec/schemas/ott-adapter-v1.schema.json）。
 
 用法：
     uv run python scripts/adapter.py new demo --type script --repo-id demo.repo
@@ -30,7 +30,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-SCHEMA_PATH = ROOT / "schemas" / "ott-adapter-v1.schema.json"
+SCHEMA_PATH = ROOT / "spec" / "schemas" / "ott-adapter-v1.schema.json"
 
 # 协议仓内置的客户端 API 能力常量（与 typetype CLIENT_API_LEVEL 保持同步）。
 # validate 的 rights 步骤用它做能力对照；实际运行时的能力判定在客户端侧，

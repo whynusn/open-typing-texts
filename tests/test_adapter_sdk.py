@@ -24,12 +24,12 @@ from cryptography.hazmat.primitives.serialization import (
 )
 
 ROOT = Path(__file__).resolve().parent.parent
-SCHEMA_PATH = ROOT / "schemas" / "ott-adapter-v1.schema.json"
+SCHEMA_PATH = ROOT / "spec" / "schemas" / "ott-adapter-v1.schema.json"
 ADAPTER_SCRIPT = ROOT / "scripts" / "adapter.py"
 
 pytestmark = pytest.mark.skipif(
     not SCHEMA_PATH.exists(),
-    reason="权威 schema 缺失（本仓 schemas/ 未找到），跳过适配器 schema 测试",
+    reason="权威 schema 缺失（本仓 spec/schemas/ 未找到），跳过适配器 schema 测试",
 )
 
 

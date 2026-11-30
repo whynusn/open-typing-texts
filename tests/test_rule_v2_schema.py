@@ -1,8 +1,8 @@
 """OTT Rule v2 (L1.5 DSL) schema validation tests.
 
 Loads fixtures from tests/fixtures/rule-v2/ and validates against
-schemas/ott-rule-v2.schema.json. Also verifies that an L1.5 `ott-rule`
-source passes schemas/ott-repo.schema.json (the manifest contract), which
+spec/schemas/ott-rule-v2.schema.json. Also verifies that an L1.5 `ott-rule`
+source passes spec/schemas/ott-repo.schema.json (the manifest contract), which
 folds the DSL fields into the rule definition.
 """
 
@@ -20,10 +20,10 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 RULE_V2_SCHEMA = json.loads(
-    (ROOT / "schemas" / "ott-rule-v2.schema.json").read_text(encoding="utf-8")
+    (ROOT / "spec" / "schemas" / "ott-rule-v2.schema.json").read_text(encoding="utf-8")
 )
 REPO_SCHEMA = json.loads(
-    (ROOT / "schemas" / "ott-repo.schema.json").read_text(encoding="utf-8")
+    (ROOT / "spec" / "schemas" / "ott-repo.schema.json").read_text(encoding="utf-8")
 )
 FIXTURES = ROOT / "tests" / "fixtures" / "rule-v2"
 

@@ -1,0 +1,1 @@
+{"ipfs_cid":"not-a-cid","mirrors":[{"priority":1,"url":"https://ipfs-bad.example.org/ott-repo.json"}],"name":"Bad IPFS CID Repo","protocol":"ott-repo","repo_id":"ipfs-bad.example.org","sources":[],"type":"repository","version":"1.0"}
