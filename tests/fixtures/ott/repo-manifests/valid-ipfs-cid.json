@@ -1,0 +1,1 @@
+{"ipfs_cid":"bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi","mirrors":[{"priority":1,"url":"https://ipfs.example.org/ott-repo.json"}],"name":"IPFS CID Repo","protocol":"ott-repo","repo_id":"ipfs.example.org","sources":[],"type":"repository","version":"1.0"}

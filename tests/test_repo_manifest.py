@@ -27,6 +27,9 @@ VALID_FIXTURES = [
     "valid-repository-mix.json",
     "valid-script.json",
     "valid-rights.json",
+    "valid-rights-unmaintained.json",
+    "valid-ipfs-cid.json",
+    "valid-source-id.json",
 ]
 
 INVALID_FIXTURES = [
@@ -45,6 +48,8 @@ INVALID_FIXTURES = [
     "invalid-script-missing-url.json",
     "invalid-script-non-https.json",
     "invalid-rights-bad-status.json",
+    "invalid-ipfs-cid.json",
+    "invalid-source-id.json",
 ]
 
 
