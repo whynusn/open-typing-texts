@@ -4,6 +4,31 @@
   "title": "OTT Repo v1 Manifest",
   "description": "Control-plane manifest for subscribing to decentralized text sources. Independently versioned from OTT Core v1.",
   "$comment": "Canonical manifest bytes (normative): the manifest with the 'trust' key removed, serialized as UTF-8 JSON, keys sorted bytewise, no whitespace between tokens (separators=(\",\", \":\")), no trailing commas. Signature: ed25519:<128 hex> or bare 128 hex. Pubkey: ed25519:<64 hex> or bare 64 hex. minisign is not supported.",
+  "$defs": {
+    "sourceRights": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Source-level rights (D6): read-only governance metadata. license/provenance describe where the content comes from and under what terms; status is the takedown/dispute switch. Rights are display + gating metadata only — they never replace the manifest signature or the TOFU trust decision.",
+      "properties": {
+        "license": {
+          "type": "string",
+          "enum": ["CC0", "public-domain", "CC-BY", "CC-BY-SA", "original", "mixed", "unknown"],
+          "description": "Content licence of this source. 'unknown' = not established (rule/bridge sources whose content licence is upstream-controlled); 'mixed' = the source aggregates entries under different licences (e.g. a community texts library — see each entry's own license)."
+        },
+        "provenance": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Short human-readable source of the content (upstream name/URL or per-entry pointer), e.g. 'JokeAPI (v2.jokeapi.dev), jokes belong to their authors'."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "disputed", "taken-down", "unmaintained"],
+          "default": "active",
+          "description": "Governance status. 'active': served normally. 'disputed': rights under dispute — clients keep serving but show a warning. 'taken-down': clients MUST NOT serve this source (entries already downloaded stay local; history is kept for audit). 'unmaintained': no maintainer claims the source any more — clients keep serving it but show it downgraded (no one is watching upstream changes). Absent means 'active'."
+        }
+      }
+    }
+  },
   "type": "object",
   "required": ["protocol", "version", "type", "repo_id", "name", "mirrors", "sources"],
   "additionalProperties": true,
@@ -43,6 +68,11 @@
           "priority": { "type": "integer", "minimum": 1 }
         }
       }
+    },
+    "ipfs_cid": {
+      "type": "string",
+      "pattern": "^(Qm[1-9A-HJ-NP-Za-km-z]{44}|baf[a-z2-7]{55,90})$",
+      "description": "Optional IPFS directory CID of this repo's tree (ADR-463 / hub ADR-010): the fourth mirror channel. Clients use it as a last-resort fallback via public read gateways (ipfs.io / dweb.link / cf-ipfs.com): https://<gateway>/ipfs/<cid>/<path-in-repo>. The CID is recorded by the maintainer after pinning the tree; clients never mint one, and an unpinned CID simply fails over to nothing. Invalid CIDs are ignored by clients (defensive drop, not a manifest rejection)."
     },
     "trust": {
       "type": "object",
@@ -90,6 +120,7 @@
               "additionalProperties": false,
               "properties": {
                 "type": { "const": "ott-instance" },
+                "source_id": { "type": "string", "minLength": 1, "description": "Hub-local stable id of this source (ADR-465): the claim key. The registry publishes claims as (repo_id, source_id); clients match them against this field. Not an authority and not a trust signal." },
                 "authority": { "type": "string", "minLength": 1 },
                 "label": { "type": "string" },
                 "endpoints": {
@@ -107,7 +138,8 @@
                   }
                 },
                 "tags": { "type": "array", "items": { "type": "string" } },
-                "default_enabled": { "type": "boolean", "default": true }
+                "default_enabled": { "type": "boolean", "default": true },
+                "rights": { "$ref": "#/$defs/sourceRights" }
               }
             }
           },
@@ -118,6 +150,7 @@
               "additionalProperties": false,
               "properties": {
                 "type": { "const": "ott-rule" },
+                "source_id": { "type": "string", "minLength": 1, "description": "Hub-local stable id of this source (ADR-465): the claim key. The registry publishes claims as (repo_id, source_id); clients match them against this field. May be omitted — clients then fall back to rule_id. Not an authority and not a trust signal." },
                 "rule_id": { "type": "string", "minLength": 1 },
                 "label": { "type": "string" },
                 "rule": {
@@ -250,7 +283,8 @@
                   ]
                 },
                 "tags": { "type": "array", "items": { "type": "string" } },
-                "default_enabled": { "type": "boolean", "default": true }
+                "default_enabled": { "type": "boolean", "default": true },
+                "rights": { "$ref": "#/$defs/sourceRights" }
               }
             }
           },
@@ -261,12 +295,14 @@
               "additionalProperties": false,
               "properties": {
                 "type": { "const": "ott-bridge" },
+                "source_id": { "type": "string", "minLength": 1, "description": "Hub-local stable id of this source (ADR-465): the claim key. The registry publishes claims as (repo_id, source_id); clients match them against this field. Not an authority and not a trust signal." },
                 "bridge_kind": { "type": "string", "minLength": 1 },
                 "endpoint": { "type": "string", "format": "uri" },
                 "label": { "type": "string" },
                 "requires_credentials": { "type": "boolean", "default": false },
                 "tags": { "type": "array", "items": { "type": "string" } },
-                "default_enabled": { "type": "boolean", "default": true }
+                "default_enabled": { "type": "boolean", "default": true },
+                "rights": { "$ref": "#/$defs/sourceRights" }
               }
             }
           },
@@ -277,6 +313,7 @@
               "additionalProperties": false,
               "properties": {
                 "type": { "const": "ott-script" },
+                "source_id": { "type": "string", "minLength": 1, "description": "Hub-local stable id of this source (ADR-465): the claim key. The registry publishes claims as (repo_id, source_id); clients match them against this field. Not an authority and not a trust signal." },
                 "url": { "type": "string", "format": "uri", "pattern": "^https?://", "description": "Public http(s) URL of the script payload (.py). L3 executes only when the repo trust_state is verified (signature gate)." },
                 "label": { "type": "string" },
                 "default_enabled": { "type": "boolean", "default": true },
@@ -292,8 +329,12 @@
                 "rights": {
                   "type": "object",
                   "additionalProperties": false,
+                  "description": "Source-level rights (D6) plus the script API-level gate. min_api_level keeps its v1 meaning; license/provenance/status are the shared sourceRights fields.",
                   "properties": {
-                    "min_api_level": { "type": "integer", "minimum": 1, "description": "Client API level required; lower clients skip this source as incompatible." }
+                    "min_api_level": { "type": "integer", "minimum": 1, "description": "Client API level required; lower clients skip this source as incompatible." },
+                    "license": { "type": "string", "enum": ["CC0", "public-domain", "CC-BY", "CC-BY-SA", "original", "mixed", "unknown"], "description": "Content licence of this source; 'unknown' = not established." },
+                    "provenance": { "type": "string", "maxLength": 200, "description": "Short human-readable source of the content (upstream name/URL)." },
+                    "status": { "type": "string", "enum": ["active", "disputed", "taken-down", "unmaintained"], "default": "active", "description": "Governance status; 'taken-down' means clients MUST NOT serve this source; 'unmaintained' means no maintainer claims the source — clients keep serving it but show it downgraded." }
                   }
                 },
                 "tags": { "type": "array", "items": { "type": "string" } }
@@ -309,7 +350,8 @@
                 "type": { "const": "repository-ref" },
                 "url": { "type": "string", "format": "uri" },
                 "label": { "type": "string" },
-                "tags": { "type": "array", "items": { "type": "string" } }
+                "tags": { "type": "array", "items": { "type": "string" } },
+                "rights": { "$ref": "#/$defs/sourceRights" }
               }
             }
           }

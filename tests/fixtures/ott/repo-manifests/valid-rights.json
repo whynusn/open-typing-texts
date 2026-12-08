@@ -1,0 +1,84 @@
+{
+  "mirrors": [
+    {
+      "priority": 1,
+      "url": "https://rights.example.org/ott-repo.json"
+    }
+  ],
+  "name": "Rights Example",
+  "protocol": "ott-repo",
+  "repo_id": "rights.example.org",
+  "sources": [
+    {
+      "authority": "texts.rights.example.org",
+      "endpoints": [
+        {
+          "priority": 1,
+          "profile": "static",
+          "url": "https://rights.example.org/texts/"
+        }
+      ],
+      "label": "Community Texts",
+      "rights": {
+        "license": "mixed",
+        "provenance": "Community texts; see each entry front-matter license",
+        "status": "active"
+      },
+      "type": "ott-instance"
+    },
+    {
+      "label": "Jokes",
+      "rights": {
+        "license": "unknown",
+        "provenance": "JokeAPI (v2.jokeapi.dev); jokes belong to their authors",
+        "status": "active"
+      },
+      "rule": {
+        "extract": {
+          "content": "$.joke",
+          "title": "$.category"
+        },
+        "kind": "json-api",
+        "request": {
+          "method": "GET",
+          "url": "https://v2.jokeapi.dev/joke/Any?type=single"
+        },
+        "transform": [
+          "trim"
+        ]
+      },
+      "rule_id": "jokeapi",
+      "type": "ott-rule"
+    },
+    {
+      "bridge_kind": "generic-http",
+      "endpoint": "https://bridge.example.org/api",
+      "label": "Bridge Under Dispute",
+      "rights": {
+        "license": "unknown",
+        "provenance": "Bridge upstream; licence not established",
+        "status": "disputed"
+      },
+      "type": "ott-bridge"
+    },
+    {
+      "checksum": "sha256:ab12cd34ef56ab12cd34ef56ab12cd34ef56ab12cd34ef56ab12cd34ef56ab12",
+      "label": "Taken Down Script",
+      "permissions": {
+        "network": [
+          "api.example.org"
+        ]
+      },
+      "rights": {
+        "license": "unknown",
+        "min_api_level": 2,
+        "provenance": "Script upstream; taken down after a takedown request",
+        "status": "taken-down"
+      },
+      "type": "ott-script",
+      "url": "https://rights.example.org/scripts/curate.py"
+    }
+  ],
+  "type": "repository",
+  "version": "1.1"
+}

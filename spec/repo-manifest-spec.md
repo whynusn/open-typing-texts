@@ -2,7 +2,7 @@
 
 > Status: stable | Scope: decentralized source distribution control plane
 > Companion: `OTT_SPEC.md` (OTT Core v1, stable) — this document changes nothing in Core v1.
-> JSON Schema: [`schemas/ott-repo.schema.json`](../schemas/ott-repo.schema.json) (normative).
+> JSON Schema: [`schemas/ott-repo.schema.json`](schemas/ott-repo.schema.json) (normative).
 
 OTT Repo v1 defines the **control plane** of the open typing texts ecosystem:
 how clients discover, subscribe to, trust, and refresh collections of text
@@ -106,12 +106,56 @@ Directory (optional)        repo-of-repos; discovery layer; never nested
 | `repo_id` | ✅ | Stable identity; reverse-domain or `key:ed25519:<24-hex fingerprint>` |
 | `name` | ✅ | Human display name |
 | `mirrors` | ✅ | ≥1 URL serving this same manifest; clients try ascending `priority` |
+| `ipfs_cid` | optional | IPFS directory CID of this repo's tree — the fourth mirror channel. Clients use it as a last-resort fallback via public read gateways (`https://<gateway>/ipfs/<cid>/<path-in-repo>`); see §Failover. Invalid CIDs are ignored by clients (defensive drop, not a manifest rejection); the schema pattern only guards the shape. The CID is recorded by the maintainer after pinning the tree — clients never mint one, and an unpinned CID simply fails over to nothing. |
 | `trust` | optional | See §Trust. `required: false` by default and SHOULD stay so |
 | `requires` | optional | Client capability negotiation (Kazumi API-level style); unmet ⇒ mark whole repo incompatible, never silently degrade |
 | `sources` | ✅ (`repository`) | See §Source Types |
 | `sources` | ✅ (`directory`) | Only `repository-ref` entries (see §Directories) |
 
 ## Source Types
+
+### Source-level `rights` (D6, all source types)
+
+Every source MAY carry a source-level `rights` object — the governance
+metadata for that source, defined once as `$defs.sourceRights` in the schema
+(`ott-script` adds `min_api_level` alongside it; the rule-internal
+`rule.rights.min_api_level` keeps its own meaning and is untouched):
+
+| Field | Type | Rule |
+|:---|:---|:---|
+| `license` | enum | `CC0` / `public-domain` / `CC-BY` / `CC-BY-SA` / `original` / `mixed` / `unknown`. `unknown` = licence not established (the honest default for rule/bridge sources whose content licence is upstream-controlled); `mixed` = the source aggregates entries under different licences (a community texts library — each entry carries its own licence). |
+| `provenance` | string, ≤200 chars | Short human-readable origin of the content (upstream name/URL, or a per-entry pointer). |
+| `status` | enum, default `active` | `active` / `disputed` / `taken-down` / `unmaintained`. |
+
+Status semantics (clients MUST implement): `active` is served normally;
+`disputed` keeps serving but clients show a warning; `taken-down` means
+clients MUST NOT serve the source — already-downloaded entries stay local,
+history is kept for audit, and the source stays in the manifest (marked, not
+deleted) so the takedown itself remains traceable. `unmaintained` means no
+maintainer claims the source any more (see the hub's `claims.json`): clients
+keep serving it, but show it downgraded — no one is watching upstream
+changes, so entries may go stale without warning. Absent `rights` (or absent
+`status`) means `active` with licence `unknown`.
+
+`rights` is display + gating metadata only. It never replaces the manifest
+signature, the TOFU trust decision, or the L3 signature gate, and it never
+grants a source any capability. Hubs set it when they build the manifest;
+the takedown flow that flips `status` lives in the hub's `TAKEDOWN.md`.
+
+### `source_id` (ADR-465, all served source types)
+
+Every served source (`ott-instance` / `ott-rule` / `ott-bridge` /
+`ott-script`) MAY carry `source_id`: the hub-local stable id of the source
+— the key the registry uses to publish claims for it. A registry publishes
+claims as `(repo_id, source_id, claimed_by, since)`; clients match them
+against this field to show the claim intermediate state: a source that is
+claimed but whose manifest `rights.status` has not yet flipped back from
+`unmaintained` is shown as "claimed" instead of "unmaintained" (the
+maintainer stepped up; the status update is still pending). `source_id` is
+not an authority and not a trust signal — it only names the source inside
+its own repo. Rule sources MAY omit it; clients then fall back to
+`rule_id` (the same namespace). Sources without any usable id simply never
+match a claim.
 
 ### `ott-instance`
 
@@ -163,7 +207,7 @@ Interpreter constraints (MUST):
 
 Rules MAY add the L1.5 DSL pipeline (`steps`) for flows a fixed L1 rule
 cannot express (encryption, encoding, dynamic request bodies). The full
-definition lives in [`schemas/ott-rule-v2.schema.json`](../schemas/ott-rule-v2.schema.json).
+definition lives in [`schemas/ott-rule-v2.schema.json`](schemas/ott-rule-v2.schema.json).
 
 - `steps` (max 8): sequential `{fn, args}` pipeline executed by the client's
   whitelist evaluator; `args` may contain `{"ref": "body"}` to reference
@@ -328,7 +372,14 @@ outside a signature-gated, restricted sandbox.
   86400 s, overridable per subscription; offline ⇒ serve cached manifest
   regardless of TTL (stale-while-revalidate mirroring the Core client cache).
 - **Failover**: mirrors ascending `priority`; unhealthy mirrors back off
-  exponentially and recover automatically.
+  exponentially and recover automatically. When `ipfs_cid` is declared,
+  public IPFS gateways are tried last — after the primary address, the
+  jsDelivr mapping, prefix mirrors, and explicit mirrors — for both the
+  manifest itself (from the second fetch on, once the CID is known from a
+  cached manifest) and entry fetches. The in-repo path is derived from the
+  GitHub raw / jsDelivr form of the URL; URLs that cannot be mapped to a
+  repo tree never use the IPFS channel. Gateways need no account and cost
+  nothing; a CID nobody has pinned simply fails over to nothing.
 - **Aggregation**: sources from all enabled repos are namespaced by authority;
   the same `entry_id` under different authorities is a different entry.
 - **Incompatibility**: unmet `requires` marks the repo incompatible with a
@@ -336,20 +387,20 @@ outside a signature-gated, restricted sandbox.
 
 ## JSON Schema
 
-The normative schema lives in [`schemas/ott-repo.schema.json`](../schemas/ott-repo.schema.json)
+The normative schema lives in [`schemas/ott-repo.schema.json`](schemas/ott-repo.schema.json)
 (draft 2020-12). It includes per-source-type `allOf` / `if-then` refinements that
 this prose summary does not repeat. Clients SHOULD validate manifests against
 this schema before caching. Canonical fixtures live in
-[`tests/fixtures/ott/repo-manifests/`](../../tests/fixtures/ott/repo-manifests/).
+[`tests/fixtures/ott/repo-manifests/`](../tests/fixtures/ott/repo-manifests/).
 
 Supporting schemas (same draft, each validated by its own fixture pack):
 
 | Schema | Scope |
 |:---|:---|
-| [`schemas/ott-repo.schema.json`](../schemas/ott-repo.schema.json) | Manifest contract; `ott-rule` sources fold in the L1.5 DSL fields (`steps`/`permissions`/`rights`/`request.body`) |
-| [`schemas/ott-rule-v2.schema.json`](../schemas/ott-rule-v2.schema.json) | L1.5 DSL rule field validation (45-primitive whitelist, step limits, transform/steps mutual exclusion) |
-| [`schemas/ott-bridge-response.schema.json`](../schemas/ott-bridge-response.schema.json) | `ott-bridge` `generic-http` response body (single entry or `entries` list) |
-| [`schemas/ott-adapter-v1.schema.json`](../schemas/ott-adapter-v1.schema.json) | Adapter package format (see `docs/adapter-package.md`) |
+| [`schemas/ott-repo.schema.json`](schemas/ott-repo.schema.json) | Manifest contract; `ott-rule` sources fold in the L1.5 DSL fields (`steps`/`permissions`/`rights`/`request.body`); every source type MAY carry source-level `rights` (`license`/`provenance`/`status`, D6) |
+| [`schemas/ott-rule-v2.schema.json`](schemas/ott-rule-v2.schema.json) | L1.5 DSL rule field validation (45-primitive whitelist, step limits, transform/steps mutual exclusion) |
+| [`schemas/ott-bridge-response.schema.json`](schemas/ott-bridge-response.schema.json) | `ott-bridge` `generic-http` response body (single entry or `entries` list) |
+| [`schemas/ott-adapter-v1.schema.json`](schemas/ott-adapter-v1.schema.json) | Adapter package format (see `adapter-package.md`) |
 
 ## Security Considerations
 

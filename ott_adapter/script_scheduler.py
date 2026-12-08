@@ -4,6 +4,7 @@ import time
 from datetime import datetime
 
 from .scheduler import run_script
+from .timeutil import utc_iso_from_ts, utc_now_iso
 
 
 # ── 逐脚本定时调度 ──────────────────────────────────────────
@@ -75,17 +76,11 @@ def start_per_script_scheduler(data_dir, tick=60):
                     run_script(script)
                     content_file = data_dir / "content" / f"{name}.json"
                     if content_file.exists():
-                        sched["last_run"] = (
-                            time.strftime(
-                                "%Y-%m-%dT%H:%M:%S",
-                                time.gmtime(content_file.stat().st_mtime + 8 * 3600),
-                            )
-                            + "+08:00"
+                        sched["last_run"] = utc_iso_from_ts(
+                            content_file.stat().st_mtime
                         )
                     else:
-                        sched["last_run"] = time.strftime(
-                            "%Y-%m-%dT%H:%M:%S+08:00", time.localtime()
-                        )
+                        sched["last_run"] = utc_now_iso()
                     schedules["schedules"][name] = sched
                     changed = True
 

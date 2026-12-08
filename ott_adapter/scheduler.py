@@ -1,6 +1,7 @@
 """OTT 调度器 — 抓取、索引、热更新、贡献指南。"""
 
 import json
+import os
 import subprocess
 import sys
 import threading
@@ -8,10 +9,43 @@ import time
 
 from . import __version__
 from .ott_core import build_static_profile, entries_from_content_file, entry_summary
+from .script_safety import validate_script_file
+
+try:
+    import resource
+except ImportError:  # 非 POSIX 平台无 resource 模块，跳过资源限制
+    resource = None
+
+
+def _rlimit_setup(timeout: int):
+    """生成子进程资源限制的 preexec_fn（纵深防御，限制失控脚本的破坏半径）。"""
+
+    def _apply() -> None:
+        try:
+            resource.setrlimit(resource.RLIMIT_CPU, (timeout + 5, timeout + 10))
+            resource.setrlimit(resource.RLIMIT_AS, (1 << 30, 1 << 30))
+            resource.setrlimit(resource.RLIMIT_FSIZE, (64 << 20, 64 << 20))
+            resource.setrlimit(resource.RLIMIT_NOFILE, (256, 256))
+        except (ValueError, OSError):
+            pass
+
+    return _apply
 
 
 def run_script(script_path, timeout=60):
-    """运行脚本，使用当前 Python 解释器（保证 venv 依赖可用）。"""
+    """运行脚本，使用当前 Python 解释器（保证 venv 依赖可用）。
+
+    统一执行管线：所有入口（手动触发、热更新、逐脚本调度、后台刷新）
+    都必须先过静态安全校验，校验不通过拒绝执行；子进程带资源上限。
+    禁止绕过本函数直接 subprocess 拉起脚本。
+    """
+    report = validate_script_file(script_path)
+    if not report.valid:
+        issue = report.issues[0]
+        return (
+            False,
+            f"安全校验未通过，拒绝执行: {issue.code} {issue.path}: {issue.message}",
+        )
     try:
         r = subprocess.run(
             [sys.executable, str(script_path)],
@@ -19,6 +53,11 @@ def run_script(script_path, timeout=60):
             capture_output=True,
             text=True,
             timeout=timeout,
+            preexec_fn=(
+                _rlimit_setup(timeout)
+                if os.name == "posix" and resource is not None
+                else None
+            ),
         )
         if r.returncode != 0:
             # 合并 stdout + stderr 用于诊断
